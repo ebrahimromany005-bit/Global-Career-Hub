@@ -15,7 +15,6 @@ export default function Premium() {
   return (
     <div className="container mx-auto px-4 py-12 max-w-6xl">
       <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-        <Badge />
         <div className="inline-flex items-center justify-center px-3 py-1 rounded-full bg-accent/20 text-accent-foreground font-medium text-sm mb-4">
           <Sparkles className="h-4 w-4 mr-2" /> GlobalCareer Premium
         </div>
@@ -120,6 +119,3 @@ export default function Premium() {
     </div>
   );
 }
-
-// Just to keep imports happy if using Badge component missing above
-function Badge() { return null; }
