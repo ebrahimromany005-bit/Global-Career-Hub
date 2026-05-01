@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Global Career & Migration Guide API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: jobs
+    description: Job listings
+  - name: scholarships
+    description: Scholarship listings
+  - name: immigration
+    description: Immigration programs
+  - name: applications
+    description: User applications
+  - name: blog
+    description: Blog articles
+  - name: ai
+    description: AI assistant
+  - name: stats
+    description: Dashboard statistics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,428 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List job opportunities
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: state
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: salaryMin
+          in: query
+          schema:
+            type: integer
+        - name: visaSponsorship
+          in: query
+          schema:
+            type: boolean
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobsListResponse"
+
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get job by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Job details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /scholarships:
+    get:
+      operationId: listScholarships
+      tags: [scholarships]
+      summary: List scholarship opportunities
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: level
+          in: query
+          schema:
+            type: string
+        - name: field
+          in: query
+          schema:
+            type: string
+        - name: fundingType
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of scholarships
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScholarshipsListResponse"
+
+  /scholarships/{id}:
+    get:
+      operationId: getScholarship
+      tags: [scholarships]
+      summary: Get scholarship by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Scholarship details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Scholarship"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /immigration:
+    get:
+      operationId: listImmigrationPrograms
+      tags: [immigration]
+      summary: List immigration programs
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: country
+          in: query
+          schema:
+            type: string
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of immigration programs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImmigrationListResponse"
+
+  /immigration/{id}:
+    get:
+      operationId: getImmigrationProgram
+      tags: [immigration]
+      summary: Get immigration program by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Immigration program details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImmigrationProgram"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /applications:
+    get:
+      operationId: listApplications
+      tags: [applications]
+      summary: List user applications
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationsListResponse"
+    post:
+      operationId: createApplication
+      tags: [applications]
+      summary: Create a new application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateApplicationBody"
+      responses:
+        "201":
+          description: Application created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /applications/{id}:
+    get:
+      operationId: getApplication
+      tags: [applications]
+      summary: Get application by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Application details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+    patch:
+      operationId: updateApplication
+      tags: [applications]
+      summary: Update application status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateApplicationBody"
+      responses:
+        "200":
+          description: Updated application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+    delete:
+      operationId: deleteApplication
+      tags: [applications]
+      summary: Delete an application
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /blog:
+    get:
+      operationId: listBlogPosts
+      tags: [blog]
+      summary: List blog articles
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of blog posts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogListResponse"
+
+  /blog/{slug}:
+    get:
+      operationId: getBlogPost
+      tags: [blog]
+      summary: Get blog post by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Blog post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /ai/chat:
+    post:
+      operationId: aiChat
+      tags: [ai]
+      summary: Chat with CareerBot AI assistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiChatBody"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiChatResponse"
+
+  /stats/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [stats]
+      summary: Get dashboard overview statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /stats/countries:
+    get:
+      operationId: getCountryStats
+      tags: [stats]
+      summary: Get opportunity counts by country
+      responses:
+        "200":
+          description: Country statistics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CountryStat"
+
+  /stats/categories:
+    get:
+      operationId: getCategoryStats
+      tags: [stats]
+      summary: Get job counts by category
+      responses:
+        "200":
+          description: Category stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryStat"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +467,420 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    Job:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        company:
+          type: string
+        location:
+          type: string
+        country:
+          type: string
+        state:
+          type: string
+        category:
+          type: string
+        salaryMin:
+          type: integer
+          nullable: true
+        salaryMax:
+          type: integer
+          nullable: true
+        salaryCurrency:
+          type: string
+          nullable: true
+        visaSponsorship:
+          type: boolean
+        jobType:
+          type: string
+        description:
+          type: string
+        requirements:
+          type: string
+          nullable: true
+        applyUrl:
+          type: string
+        deadline:
+          type: string
+          nullable: true
+        isFeatured:
+          type: boolean
+        matchScore:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - company
+        - location
+        - country
+        - category
+        - visaSponsorship
+        - jobType
+        - description
+        - applyUrl
+        - isFeatured
+        - createdAt
+
+    JobsListResponse:
+      type: object
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required: [jobs, total, page, limit, totalPages]
+
+    Scholarship:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        university:
+          type: string
+        country:
+          type: string
+        level:
+          type: string
+        field:
+          type: string
+        fundingType:
+          type: string
+        fundingAmount:
+          type: string
+          nullable: true
+        description:
+          type: string
+        requirements:
+          type: string
+          nullable: true
+        applyUrl:
+          type: string
+        deadline:
+          type: string
+          nullable: true
+        isFeatured:
+          type: boolean
+        matchScore:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - university
+        - country
+        - level
+        - field
+        - fundingType
+        - description
+        - applyUrl
+        - isFeatured
+        - createdAt
+
+    ScholarshipsListResponse:
+      type: object
+      properties:
+        scholarships:
+          type: array
+          items:
+            $ref: "#/components/schemas/Scholarship"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required: [scholarships, total, page, limit, totalPages]
+
+    ImmigrationProgram:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        country:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        requirements:
+          type: string
+          nullable: true
+        processingTime:
+          type: string
+          nullable: true
+        fee:
+          type: string
+          nullable: true
+        applyUrl:
+          type: string
+        isFeatured:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - country
+        - type
+        - description
+        - applyUrl
+        - isFeatured
+        - createdAt
+
+    ImmigrationListResponse:
+      type: object
+      properties:
+        programs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImmigrationProgram"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required: [programs, total, page, limit, totalPages]
+
+    Application:
+      type: object
+      properties:
+        id:
+          type: integer
+        sessionId:
+          type: string
+        opportunityType:
+          type: string
+        opportunityId:
+          type: integer
+        opportunityTitle:
+          type: string
+        opportunityCompany:
+          type: string
+        opportunityCountry:
+          type: string
+        status:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        appliedAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - sessionId
+        - opportunityType
+        - opportunityId
+        - opportunityTitle
+        - opportunityCompany
+        - opportunityCountry
+        - status
+        - appliedAt
+        - updatedAt
+
+    ApplicationsListResponse:
+      type: object
+      properties:
+        applications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Application"
+        total:
+          type: integer
+        byStatus:
+          type: object
+          additionalProperties:
+            type: integer
+      required: [applications, total, byStatus]
+
+    CreateApplicationBody:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        opportunityType:
+          type: string
+        opportunityId:
+          type: integer
+        opportunityTitle:
+          type: string
+        opportunityCompany:
+          type: string
+        opportunityCountry:
+          type: string
+        notes:
+          type: string
+          nullable: true
+      required:
+        - sessionId
+        - opportunityType
+        - opportunityId
+        - opportunityTitle
+        - opportunityCompany
+        - opportunityCountry
+
+    UpdateApplicationBody:
+      type: object
+      properties:
+        status:
+          type: string
+        notes:
+          type: string
+          nullable: true
+
+    BlogPost:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        excerpt:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+        author:
+          type: string
+        readTime:
+          type: integer
+        publishedAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - slug
+        - excerpt
+        - content
+        - category
+        - author
+        - readTime
+        - publishedAt
+        - updatedAt
+
+    BlogListResponse:
+      type: object
+      properties:
+        posts:
+          type: array
+          items:
+            $ref: "#/components/schemas/BlogPost"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required: [posts, total, page, limit, totalPages]
+
+    AiChatBody:
+      type: object
+      properties:
+        message:
+          type: string
+        sessionId:
+          type: string
+        context:
+          type: string
+          nullable: true
+      required: [message, sessionId]
+
+    AiChatResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+        sessionId:
+          type: string
+      required: [reply, sessionId]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalJobs:
+          type: integer
+        totalScholarships:
+          type: integer
+        totalImmigrationPrograms:
+          type: integer
+        totalCountries:
+          type: integer
+        visaSponsoredJobs:
+          type: integer
+        featuredOpportunities:
+          type: integer
+        recentlyAdded:
+          type: integer
+      required:
+        - totalJobs
+        - totalScholarships
+        - totalImmigrationPrograms
+        - totalCountries
+        - visaSponsoredJobs
+        - featuredOpportunities
+        - recentlyAdded
+
+    CountryStat:
+      type: object
+      properties:
+        country:
+          type: string
+        jobCount:
+          type: integer
+        scholarshipCount:
+          type: integer
+        immigrationCount:
+          type: integer
+      required: [country, jobCount, scholarshipCount, immigrationCount]
+
+    CategoryStat:
+      type: object
+      properties:
+        category:
+          type: string
+        count:
+          type: integer
+      required: [category, count]
