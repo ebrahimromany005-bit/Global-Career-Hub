@@ -24,21 +24,23 @@ export default function Jobs() {
   const [search, setSearch] = useState(initialSearch);
   const [country, setCountry] = useState<string>(initialCountry);
   const [category, setCategory] = useState<string>(initialCategory);
-  const [visaSponsorship, setVisaSponsorship] = useState(false);
+  const [visaSponsorship, setVisaSponsorship] = useState(
+    new URLSearchParams(window.location.search).get("visaSponsorship") === "true"
+  );
   const [salaryMin, setSalaryMin] = useState<number>(0);
 
   const { data, isLoading } = useListJobs({
     page,
     limit: 12,
     search: search || undefined,
-    country: country || undefined,
-    category: category || undefined,
+    country: country && country !== "all" ? country : undefined,
+    category: category && category !== "all" ? category : undefined,
     visaSponsorship: visaSponsorship || undefined,
     salaryMin: salaryMin > 0 ? salaryMin : undefined,
   });
 
-  const countries = ["USA", "Germany", "UK", "France", "Netherlands", "Sweden", "Canada", "Australia"];
-  const categories = ["Technology", "Business", "Healthcare", "Engineering", "Finance", "Design", "Education"];
+  const countries = ["USA", "Germany", "UK", "France", "Netherlands", "Sweden", "Canada", "Australia", "Switzerland", "Ireland", "Denmark", "Singapore", "Saudi Arabia", "Israel"];
+  const categories = ["Technology", "Business", "Healthcare", "Engineering", "Finance", "Design"];
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">

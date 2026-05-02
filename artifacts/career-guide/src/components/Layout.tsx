@@ -1,10 +1,10 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, X, Globe, Sparkles, LogOut, FileText, Map, Briefcase, GraduationCap, Plane, UserCircle } from "lucide-react";
+import { Menu, X, Globe, Sparkles, FileText, Map, Briefcase, GraduationCap, Plane, Bot, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const [location, setLocation] = useLocation();
+  const [location] = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   const navigation = [
@@ -13,15 +13,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { name: "Immigration", href: "/immigration", icon: Plane },
     { name: "Blog", href: "/blog", icon: FileText },
     { name: "Map", href: "/map", icon: Map },
-    { name: "AI Assistant", href: "/ai-assistant", icon: Sparkles },
-    { name: "Applications", href: "/applications", icon: LogOut }, // LogOut as a placeholder for tracker
+    { name: "Applications", href: "/applications", icon: LayoutDashboard },
   ];
 
   return (
     <div className="min-h-screen bg-background flex flex-col font-sans">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          {/* Logo */}
+          <div className="flex items-center gap-2 shrink-0">
             <Link href="/" className="flex items-center gap-2 text-primary hover:text-primary/90 transition-colors">
               <Globe className="h-6 w-6" />
               <span className="font-bold text-xl tracking-tight hidden sm:inline-block">GlobalCareer</span>
@@ -29,7 +29,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6">
+          <nav className="hidden lg:flex items-center gap-5 flex-1 justify-center">
             {navigation.map((item) => (
               <Link
                 key={item.name}
@@ -43,19 +43,36 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-4">
-            <Button variant="default" className="hidden sm:flex bg-accent text-accent-foreground hover:bg-accent/90" asChild>
+          {/* Right-side CTAs */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* CareerBot AI — always visible, prominent */}
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className={`hidden sm:flex items-center gap-1.5 border-primary/40 text-primary hover:bg-primary/5 font-semibold ${
+                location.startsWith("/ai-assistant") ? "bg-primary/10" : ""
+              }`}
+            >
+              <Link href="/ai-assistant">
+                <Bot className="h-4 w-4" />
+                <span className="hidden md:inline">CareerBot AI</span>
+                <span className="md:hidden">AI</span>
+              </Link>
+            </Button>
+
+            <Button variant="default" size="sm" className="hidden sm:flex bg-accent text-accent-foreground hover:bg-accent/90 font-semibold" asChild>
               <Link href="/premium">
-                <Sparkles className="mr-2 h-4 w-4" />
+                <Sparkles className="mr-1.5 h-4 w-4" />
                 Premium
               </Link>
             </Button>
-            
+
             {/* Mobile Menu Toggle */}
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="lg:hidden"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -66,8 +83,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Navigation */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 top-16 z-40 bg-background border-t">
-          <nav className="flex flex-col p-4 gap-2">
+        <div className="lg:hidden fixed inset-0 top-16 z-40 bg-background border-t overflow-y-auto">
+          <nav className="flex flex-col p-4 gap-1">
+            {/* CareerBot AI — top of mobile menu */}
+            <Link
+              href="/ai-assistant"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-md text-sm font-semibold transition-colors mb-2 ${
+                location.startsWith("/ai-assistant")
+                  ? "bg-primary/10 text-primary"
+                  : "bg-primary/5 text-primary hover:bg-primary/10"
+              }`}
+            >
+              <Bot className="h-5 w-5" />
+              CareerBot AI — Ask Anything
+            </Link>
+
             {navigation.map((item) => (
               <Link
                 key={item.name}
@@ -86,7 +117,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link
               href="/premium"
               onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 mt-4 rounded-md text-sm font-medium bg-accent text-accent-foreground"
+              className="flex items-center gap-3 px-4 py-3 mt-3 rounded-md text-sm font-semibold bg-accent text-accent-foreground"
             >
               <Sparkles className="h-5 w-5" />
               Upgrade to Premium

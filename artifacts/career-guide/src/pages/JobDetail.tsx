@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "wouter";
-import { useGetJob, useCreateApplication, useListJobs, getGetJobQueryKey } from "@workspace/api-client-react";
+import { useGetJob, useCreateApplication, useListJobs, getGetJobQueryKey, getListJobsQueryKey } from "@workspace/api-client-react";
 import { Building, MapPin, DollarSign, Briefcase, Calendar, Globe, Sparkles, AlertCircle, Share2, Bookmark, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +28,7 @@ export default function JobDetail() {
     category: job?.category, 
     limit: 3 
   }, { 
-    query: { enabled: !!job?.category } 
+    query: { enabled: !!job?.category, queryKey: getListJobsQueryKey({ category: job?.category, limit: 3 }) } 
   });
 
   const createApplication = useCreateApplication();

@@ -24,8 +24,8 @@ export default function Immigration() {
     type: type && type !== "all" ? type : undefined,
   });
 
-  const countries = ["USA", "Canada", "UK", "Australia", "Germany", "New Zealand", "Singapore"];
-  const types = ["Skilled Worker", "Student Visa", "Digital Nomad", "Investor/Startup", "Family Sponsorship"];
+  const countries = ["USA", "Canada", "UK", "Australia", "Germany", "Netherlands", "Sweden", "France", "Ireland", "New Zealand", "Singapore", "Denmark", "Norway", "Switzerland"];
+  const types = ["Work Visa", "Skilled Worker", "Permanent Residence", "Entrepreneur", "Job Seeker", "Student Visa", "Digital Nomad", "Family Sponsorship"];
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
