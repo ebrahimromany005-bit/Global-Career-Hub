@@ -16,6 +16,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { name: "Applications", href: "/applications", icon: LayoutDashboard },
   ];
 
+  const isOnAI = location.startsWith("/ai-assistant");
+
   return (
     <div className="min-h-screen bg-background flex flex-col font-sans">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -43,25 +45,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          {/* Right-side CTAs */}
+          {/* Right-side CTA */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* CareerBot AI — always visible, prominent */}
             <Button
-              asChild
-              variant="outline"
+              variant="default"
               size="sm"
-              className={`hidden sm:flex items-center gap-1.5 border-primary/40 text-primary hover:bg-primary/5 font-semibold ${
-                location.startsWith("/ai-assistant") ? "bg-primary/10" : ""
-              }`}
+              className="hidden sm:flex bg-accent text-accent-foreground hover:bg-accent/90 font-semibold"
+              asChild
             >
-              <Link href="/ai-assistant">
-                <Bot className="h-4 w-4" />
-                <span className="hidden md:inline">CareerBot AI</span>
-                <span className="md:hidden">AI</span>
-              </Link>
-            </Button>
-
-            <Button variant="default" size="sm" className="hidden sm:flex bg-accent text-accent-foreground hover:bg-accent/90 font-semibold" asChild>
               <Link href="/premium">
                 <Sparkles className="mr-1.5 h-4 w-4" />
                 Premium
@@ -85,20 +76,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 top-16 z-40 bg-background border-t overflow-y-auto">
           <nav className="flex flex-col p-4 gap-1">
-            {/* CareerBot AI — top of mobile menu */}
-            <Link
-              href="/ai-assistant"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`flex items-center gap-3 px-4 py-3 rounded-md text-sm font-semibold transition-colors mb-2 ${
-                location.startsWith("/ai-assistant")
-                  ? "bg-primary/10 text-primary"
-                  : "bg-primary/5 text-primary hover:bg-primary/10"
-              }`}
-            >
-              <Bot className="h-5 w-5" />
-              CareerBot AI — Ask Anything
-            </Link>
-
             {navigation.map((item) => (
               <Link
                 key={item.name}
@@ -147,6 +124,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </p>
         </div>
       </footer>
+
+      {/* Floating CareerBot AI button — always external to page content */}
+      {!isOnAI && (
+        <Link href="/ai-assistant">
+          <button
+            className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-primary text-primary-foreground px-4 py-3 rounded-full shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-200 font-semibold text-sm"
+            aria-label="Open CareerBot AI"
+          >
+            <Bot className="h-5 w-5" />
+            <span className="hidden sm:inline">CareerBot AI</span>
+          </button>
+        </Link>
+      )}
     </div>
   );
 }
