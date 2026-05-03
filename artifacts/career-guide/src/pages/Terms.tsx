@@ -25,7 +25,7 @@ export default function Terms() {
         <p>The Service is provided on an "AS IS" and "AS AVAILABLE" basis. GlobalCareer makes no representations or warranties of any kind, express or implied, regarding the operation of their services, or the information, content, materials, or products included on them.</p>
 
         <h2 className="text-foreground">7. Contact Us</h2>
-        <p>If you have any questions about these Terms, please contact us at: <a href="mailto:minabwyhffj@gmail.com" className="text-primary">minabwyhffj@gmail.com</a></p>
+        <p>If you have any questions about these Terms, please contact us at: <a href="mailto:romanye75@gmail.com" className="text-primary">romanye75@gmail.com</a></p>
       </div>
     </div>
   );

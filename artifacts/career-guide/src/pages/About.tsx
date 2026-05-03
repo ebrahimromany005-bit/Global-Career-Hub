@@ -28,10 +28,12 @@ export default function About() {
         </section>
 
         <section className="bg-muted/30 p-8 rounded-2xl border">
-          <h2 className="mt-0">Get in Touch</h2>
-          <p>Have questions, feedback, or want to partner with us?</p>
+          <h2 className="mt-0">Contact Us</h2>
+          <p>
+            If you have any questions about scholarships or website content, you can contact us via:
+          </p>
           <p className="font-medium text-lg text-primary">
-            <a href="mailto:minabwyhffj@gmail.com">minabwyhffj@gmail.com</a>
+            Email: <a href="mailto:romanye75@gmail.com" className="underline underline-offset-4 hover:opacity-80 transition-opacity">romanye75@gmail.com</a>
           </p>
         </section>
       </div>

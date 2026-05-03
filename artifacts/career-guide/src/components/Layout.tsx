@@ -117,7 +117,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <Link href="/about" className="hover:text-primary transition-colors">About</Link>
             <Link href="/privacy" className="hover:text-primary transition-colors">Privacy</Link>
             <Link href="/terms" className="hover:text-primary transition-colors">Terms</Link>
-            <a href="mailto:minabwyhffj@gmail.com" className="hover:text-primary transition-colors">Contact</a>
+            <a href="mailto:romanye75@gmail.com" className="hover:text-primary transition-colors">Contact</a>
           </div>
           <p className="text-sm text-muted-foreground">
             &copy; {new Date().getFullYear()} GlobalCareer. All rights reserved.

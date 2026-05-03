@@ -35,7 +35,7 @@ export default function Privacy() {
         <p>We use reasonable measures to help protect information about you from loss, theft, misuse and unauthorized access, disclosure, alteration and destruction.</p>
 
         <h2 className="text-foreground">5. Contact Us</h2>
-        <p>If you have any questions about this Privacy Policy, please contact us at: <a href="mailto:minabwyhffj@gmail.com" className="text-primary">minabwyhffj@gmail.com</a></p>
+        <p>If you have any questions about this Privacy Policy, please contact us at: <a href="mailto:romanye75@gmail.com" className="text-primary">romanye75@gmail.com</a></p>
       </div>
     </div>
   );
