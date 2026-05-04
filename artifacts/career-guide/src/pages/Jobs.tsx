@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useListJobs } from "@workspace/api-client-react";
-import { Search, MapPin, DollarSign, Filter, ChevronLeft, ChevronRight } from "lucide-react";
+import { MapPin, DollarSign, Filter, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
+import { SmartSearchBar } from "@/components/SmartSearchBar";
+import { SuggestionsPanel } from "@/components/SuggestionsPanel";
+import { useSmartSearch } from "@/hooks/useSmartSearch";
 
 export default function Jobs() {
   const searchParams = new URLSearchParams(window.location.search);
@@ -28,6 +30,9 @@ export default function Jobs() {
     visaSponsorship: visaSponsorship || undefined,
     salaryMin: salaryMin > 0 ? salaryMin : undefined,
   });
+
+  const noResults = !isLoading && (data?.jobs.length ?? 0) === 0;
+  const { suggestions } = useSmartSearch(noResults && search ? search : "");
 
   const resetFilters = () => {
     setSearch("");
@@ -76,11 +81,7 @@ export default function Jobs() {
               />
             </div>
 
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={resetFilters}
-            >
+            <Button variant="outline" className="w-full" onClick={resetFilters}>
               Reset Filters
             </Button>
           </div>
@@ -88,19 +89,18 @@ export default function Jobs() {
 
         {/* Main Content */}
         <div className="flex-1 flex flex-col min-w-0">
-          <div className="mb-6 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-5 w-5" />
-            <Input
-              placeholder="Search job titles, skills, companies, or countries..."
-              className="pl-10 h-12 text-lg bg-card"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+          <div className="mb-6">
+            <SmartSearchBar
+              placeholder="Search job titles, skills, companies, or countries…"
+              defaultValue={search}
+              filterType="job"
+              onSearch={(q) => { setSearch(q); setPage(1); }}
             />
           </div>
 
           <div className="mb-4">
             <h1 className="text-2xl font-bold font-serif">
-              {isLoading ? "Loading..." : `${data?.total ?? 0} Opportunities Found`}
+              {isLoading ? "Loading…" : noResults && !search ? "0 Opportunities Found" : !noResults ? `${data?.total ?? 0} Opportunities Found` : ""}
             </h1>
           </div>
 
@@ -108,17 +108,12 @@ export default function Jobs() {
             <div className="grid lg:grid-cols-2 gap-4">
               {Array(6).fill(0).map((_, i) => <Skeleton key={i} className="h-[280px] rounded-xl" />)}
             </div>
-          ) : data?.jobs.length === 0 ? (
-            <div className="text-center py-20 bg-muted/20 border rounded-xl border-dashed">
-              <Search className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-              <h3 className="text-xl font-medium mb-2">No jobs found</h3>
-              <p className="text-muted-foreground max-w-md mx-auto">
-                Try different keywords — search by title, company, country, or skill.
-              </p>
-              <Button variant="outline" className="mt-6" onClick={resetFilters}>
-                Clear all filters
-              </Button>
-            </div>
+          ) : noResults ? (
+            <SuggestionsPanel
+              suggestions={suggestions.length > 0 ? suggestions : []}
+              query={search}
+              onClear={resetFilters}
+            />
           ) : (
             <div className="grid lg:grid-cols-2 gap-4">
               {data?.jobs.map((job) => (

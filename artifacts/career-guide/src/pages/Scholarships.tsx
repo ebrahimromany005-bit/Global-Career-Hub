@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useListScholarships } from "@workspace/api-client-react";
-import { Search, MapPin, GraduationCap, DollarSign, ChevronLeft, ChevronRight, School, Calendar } from "lucide-react";
+import { MapPin, GraduationCap, DollarSign, ChevronLeft, ChevronRight, School, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SmartSearchBar } from "@/components/SmartSearchBar";
+import { SuggestionsPanel } from "@/components/SuggestionsPanel";
+import { useSmartSearch } from "@/hooks/useSmartSearch";
 
 export default function Scholarships() {
   const searchParams = new URLSearchParams(window.location.search);
@@ -20,6 +22,9 @@ export default function Scholarships() {
     search: search || undefined,
   });
 
+  const noResults = !isLoading && (data?.scholarships.length ?? 0) === 0;
+  const { suggestions } = useSmartSearch(noResults && search ? search : "");
+
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
       <div className="mb-10 text-center max-w-3xl mx-auto space-y-4">
@@ -30,38 +35,33 @@ export default function Scholarships() {
         </p>
       </div>
 
-      {/* Search bar — full width, centered */}
-      <div className="max-w-2xl mx-auto mb-8 relative">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground h-5 w-5" />
-        <Input
-          placeholder="Search by scholarship name, university, country, or field..."
-          className="pl-12 h-13 text-base bg-card rounded-xl shadow-sm"
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+      <div className="max-w-2xl mx-auto mb-6">
+        <SmartSearchBar
+          placeholder="Search by scholarship name, university, country, or field…"
+          defaultValue={search}
+          filterType="scholarship"
+          onSearch={(q) => { setSearch(q); setPage(1); }}
         />
       </div>
 
-      <div className="mb-5">
-        <p className="text-sm text-muted-foreground font-medium">
-          {isLoading ? "Loading..." : `${data?.total ?? 0} scholarships found`}
-        </p>
-      </div>
+      {!noResults && (
+        <div className="mb-5">
+          <p className="text-sm text-muted-foreground font-medium">
+            {isLoading ? "Loading…" : `${data?.total ?? 0} scholarships found`}
+          </p>
+        </div>
+      )}
 
       {isLoading ? (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array(6).fill(0).map((_, i) => <Skeleton key={i} className="h-[280px] rounded-xl" />)}
         </div>
-      ) : data?.scholarships.length === 0 ? (
-        <div className="text-center py-20 bg-muted/20 border rounded-xl border-dashed">
-          <GraduationCap className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-          <h3 className="text-xl font-medium mb-2">No scholarships found</h3>
-          <p className="text-muted-foreground max-w-md mx-auto">
-            Try different keywords — search by name, university, country, or field of study.
-          </p>
-          <Button variant="outline" className="mt-6" onClick={() => setSearch("")}>
-            Clear search
-          </Button>
-        </div>
+      ) : noResults ? (
+        <SuggestionsPanel
+          suggestions={suggestions}
+          query={search}
+          onClear={() => { setSearch(""); setPage(1); }}
+        />
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {data?.scholarships.map((scholarship) => (

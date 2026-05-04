@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { useListImmigrationPrograms } from "@workspace/api-client-react";
-import { Search, MapPin, Plane, Clock, DollarSign, Filter, FileText, ChevronRight } from "lucide-react";
+import { MapPin, Plane, Clock, DollarSign, Filter, FileText, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SmartSearchBar } from "@/components/SmartSearchBar";
+import { SuggestionsPanel } from "@/components/SuggestionsPanel";
+import { useSmartSearch } from "@/hooks/useSmartSearch";
 
 export default function Immigration() {
   const [page, setPage] = useState(1);
@@ -24,8 +26,18 @@ export default function Immigration() {
     type: type && type !== "all" ? type : undefined,
   });
 
+  const noResults = !isLoading && (data?.programs.length ?? 0) === 0;
+  const { suggestions } = useSmartSearch(noResults && search ? search : "");
+
   const countries = ["USA", "Canada", "UK", "Australia", "Germany", "Netherlands", "Sweden", "France", "Ireland", "New Zealand", "Singapore", "Denmark", "Norway", "Switzerland"];
   const types = ["Work Visa", "Skilled Worker", "Permanent Residence", "Entrepreneur", "Job Seeker", "Student Visa", "Digital Nomad", "Family Sponsorship"];
+
+  const resetAll = () => {
+    setSearch("");
+    setCountry("");
+    setType("");
+    setPage(1);
+  };
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
@@ -70,17 +82,8 @@ export default function Immigration() {
                 </SelectContent>
               </Select>
             </div>
-            
-            <Button 
-              variant="outline" 
-              className="w-full"
-              onClick={() => {
-                setSearch("");
-                setCountry("");
-                setType("");
-                setPage(1);
-              }}
-            >
+
+            <Button variant="outline" className="w-full" onClick={resetAll}>
               Reset Filters
             </Button>
           </div>
@@ -88,16 +91,12 @@ export default function Immigration() {
 
         {/* Content */}
         <div className="flex-1 flex flex-col min-w-0">
-          <div className="mb-6 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-5 w-5" />
-            <Input
-              placeholder="Search programs e.g. Express Entry, H1-B..."
-              className="pl-10 h-12 text-lg bg-card"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
+          <div className="mb-6">
+            <SmartSearchBar
+              placeholder="Search programs e.g. Express Entry, digital nomad, H-1B…"
+              defaultValue={search}
+              filterType="immigration"
+              onSearch={(q) => { setSearch(q); setPage(1); }}
             />
           </div>
 
@@ -105,12 +104,12 @@ export default function Immigration() {
             <div className="grid lg:grid-cols-2 gap-4">
               {Array(6).fill(0).map((_, i) => <Skeleton key={i} className="h-[240px] rounded-xl" />)}
             </div>
-          ) : data?.programs.length === 0 ? (
-            <div className="text-center py-20 bg-muted/20 border rounded-xl border-dashed">
-              <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-50" />
-              <h3 className="text-xl font-medium mb-2">No programs found</h3>
-              <p className="text-muted-foreground">Try adjusting your filters.</p>
-            </div>
+          ) : noResults ? (
+            <SuggestionsPanel
+              suggestions={suggestions}
+              query={search || (country ? `${country} programs` : type || "immigration")}
+              onClear={resetAll}
+            />
           ) : (
             <div className="grid lg:grid-cols-2 gap-4">
               {data?.programs.map((program) => (
@@ -135,7 +134,6 @@ export default function Immigration() {
                     <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
                       {program.description.replace(/<[^>]*>?/gm, '')}
                     </p>
-                    
                     <div className="flex gap-4 text-sm font-medium text-foreground">
                       {program.processingTime && (
                         <div className="flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-md">
